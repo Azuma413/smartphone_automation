@@ -10,8 +10,20 @@ def capture_screen():
         stdout=subprocess.PIPE
     )
     img = cv2.imdecode(np.frombuffer(result.stdout, np.uint8), cv2.IMREAD_COLOR)
-    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
     return img
 
 def tap(x, y):
     subprocess.run([ADB_PATH, 'shell', 'input', 'tap', str(x), str(y)])
+
+def tap_multi(coordinates):
+    """
+    複数の座標リスト [(x1, y1), (x2, y2), ...] を受け取り、
+    1回のADBコマンドで連続タップします。
+    """
+    if not coordinates:
+        return
+    # コマンドを作成: "input tap x1 y1 && input tap x2 y2 && ..."
+    # && でつなぐことで、順番に実行されます。
+    cmd_list = [f"input tap {int(x)} {int(y)}" for x, y in coordinates]
+    combined_cmd = " && ".join(cmd_list)
+    subprocess.run([ADB_PATH, 'shell', combined_cmd])
