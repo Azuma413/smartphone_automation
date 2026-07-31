@@ -126,10 +126,6 @@ class AdbClient:
     def keyevent(self, key: str) -> None:
         self.shell("input", "keyevent", key)
 
-    def keep_awake(self) -> None:
-        self.shell("svc", "power", "stayon", "usb")
-        self.keyevent("KEYCODE_WAKEUP")
-
     def launch(self, package: str) -> None:
         self.shell("monkey", "-p", package, "-c", "android.intent.category.LAUNCHER", "1")
 

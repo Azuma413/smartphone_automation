@@ -29,9 +29,30 @@ CHARACTER_CROPS = {
 }
 
 UI_CROPS = {
-    "title_start": ("back-title-confirm.png", (850, 800, 1670, 930)),
-    "home_anchor": ("home-back-key.png", (2050, 900, 2310, 1060)),
+    "title_start": ("device-title-stuck.png", (1040, 800, 1490, 910)),
+    "terms_anchor": ("device-reset-after-timeout.png", (1000, 125, 1520, 220)),
+    "home_anchor": ("device-home-current-2.png", (2330, 270, 2490, 380)),
     "result_anchor": ("gacha-normal-results-01.png", (1050, 20, 1480, 110)),
+    "mission_anchor": ("mission.png", (1050, 125, 1470, 220)),
+    "mailbox_anchor": ("mailbox.png", (950, 125, 1570, 220)),
+    "mailbox_reward_anchor": ("mailbox.png", (455, 535, 920, 635)),
+    "ticket_reward_anchor": ("lower-left-reward.png", (380, 75, 740, 170)),
+    "generic_close": ("device-home-after-events.png", (2340, 15, 2495, 160)),
+    "guided_menu_anchor": ("device-optimized-run-30s.png", (2260, 0, 2520, 155)),
+    "guided_gacha_anchor": ("device-wrong-tap-stuck.png", (2020, 835, 2390, 1080)),
+    "tutorial_gacha_anchor": ("device-after-guided-gacha-tap.png", (45, 170, 400, 325)),
+    "tutorial_gacha_confirm_anchor": (
+        "device-guided-second-pull-confirm.png",
+        (780, 105, 1740, 315),
+    ),
+    "quest_select_anchor": ("device-home-close-progress.png", (65, 20, 430, 110)),
+    "gacha_skip_anchor": ("home-second-attempt.png", (2330, 35, 2465, 145)),
+    # Reset is deliberately guarded by these screen-specific anchors.  The bot
+    # will not advance to the next confirmation when a UI update moves a dialog.
+    "title_menu_anchor": ("title-menu.png", (1040, 135, 1480, 230)),
+    "player_delete_anchor": ("delete-data-confirm.png", (900, 255, 1620, 370)),
+    "delete_prompt_anchor": ("delete-data-enabled.png", (1040, 135, 1480, 230)),
+    "delete_enabled_anchor": ("delete-data-enabled.png", (905, 595, 1035, 710)),
 }
 
 

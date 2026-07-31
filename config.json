@@ -2,68 +2,163 @@
   "package": "jp.gree_ent.mushoku",
   "reference_resolution": [2520, 1080],
   "artifacts_dir": "artifacts",
-  "savedata_path": "/sdcard/Android/data/jp.gree_ent.mushoku/files/savedata.dat",
   "runtime": {
     "poll_seconds": 0.7,
     "action_delay": 0.8,
+    "delay_scale": 0.45,
     "max_attempts": null,
     "max_consecutive_errors": 3
   },
   "templates": {
     "title_start": {
       "path": "assets/ui/title_start.png",
-      "threshold": 0.82,
-      "roi": [0.25, 0.60, 0.75, 0.95]
+      "threshold": 0.48,
+      "roi": [0.25, 0.60, 0.75, 0.95],
+      "mode": "edges",
+      "scales": [0.85, 1.0, 1.15]
+    },
+    "terms_anchor": {
+      "path": "assets/ui/terms_anchor.png",
+      "threshold": 0.88,
+      "roi": [0.25, 0.05, 0.75, 0.30]
     },
     "home_anchor": {
       "path": "assets/ui/home_anchor.png",
-      "threshold": 0.82,
-      "roi": [0.75, 0.75, 0.98, 1.0]
+      "threshold": 0.55,
+      "roi": [0.85, 0.15, 1.0, 0.50],
+      "mode": "edges",
+      "scales": [0.9, 1.0, 1.1]
     },
     "result_anchor": {
       "path": "assets/ui/result_anchor.png",
       "threshold": 0.82,
       "roi": [0.30, 0.0, 0.70, 0.18]
     },
+    "mission_anchor": {
+      "path": "assets/ui/mission_anchor.png",
+      "threshold": 0.88,
+      "roi": [0.30, 0.05, 0.70, 0.30]
+    },
+    "mailbox_anchor": {
+      "path": "assets/ui/mailbox_anchor.png",
+      "threshold": 0.88,
+      "roi": [0.25, 0.05, 0.75, 0.30]
+    },
+    "mailbox_reward_anchor": {
+      "path": "assets/ui/mailbox_reward_anchor.png",
+      "threshold": 0.86,
+      "roi": [0.10, 0.35, 0.70, 0.75]
+    },
+    "ticket_reward_anchor": {
+      "path": "assets/ui/ticket_reward_anchor.png",
+      "threshold": 0.88,
+      "roi": [0.05, 0.02, 0.45, 0.30]
+    },
+    "generic_close": {
+      "path": "assets/ui/generic_close.png",
+      "threshold": 0.78,
+      "roi": [0.88, 0.0, 1.0, 0.22],
+      "scales": [0.9, 1.0, 1.1]
+    },
+    "guided_menu_anchor": {
+      "path": "assets/ui/guided_menu_anchor.png",
+      "threshold": 0.72,
+      "roi": [0.82, 0.0, 1.0, 0.22],
+      "mode": "edges",
+      "scales": [0.9, 1.0, 1.1]
+    },
+    "guided_gacha_anchor": {
+      "path": "assets/ui/guided_gacha_anchor.png",
+      "threshold": 0.72,
+      "roi": [0.75, 0.68, 1.0, 1.0],
+      "mode": "edges",
+      "scales": [0.9, 1.0, 1.1]
+    },
+    "tutorial_gacha_anchor": {
+      "path": "assets/ui/tutorial_gacha_anchor.png",
+      "threshold": 0.80,
+      "roi": [0.0, 0.10, 0.25, 0.40],
+      "scales": [0.9, 1.0, 1.1]
+    },
+    "tutorial_gacha_confirm_anchor": {
+      "path": "assets/ui/tutorial_gacha_confirm_anchor.png",
+      "threshold": 0.82,
+      "roi": [0.20, 0.05, 0.80, 0.40],
+      "scales": [0.9, 1.0, 1.1]
+    },
+    "quest_select_anchor": {
+      "path": "assets/ui/quest_select_anchor.png",
+      "threshold": 0.72,
+      "roi": [0.0, 0.0, 0.25, 0.18],
+      "mode": "edges",
+      "scales": [0.9, 1.0, 1.1]
+    },
+    "gacha_skip_anchor": {
+      "path": "assets/ui/gacha_skip_anchor.png",
+      "threshold": 0.72,
+      "roi": [0.88, 0.0, 1.0, 0.20],
+      "mode": "edges",
+      "scales": [0.9, 1.0, 1.1]
+    },
+    "title_menu_anchor": {
+      "path": "assets/ui/title_menu_anchor.png",
+      "threshold": 0.88,
+      "roi": [0.30, 0.05, 0.70, 0.30]
+    },
+    "player_delete_anchor": {
+      "path": "assets/ui/player_delete_anchor.png",
+      "threshold": 0.88,
+      "roi": [0.25, 0.15, 0.75, 0.45]
+    },
+    "delete_prompt_anchor": {
+      "path": "assets/ui/delete_prompt_anchor.png",
+      "threshold": 0.88,
+      "roi": [0.30, 0.05, 0.70, 0.30]
+    },
+    "delete_enabled_anchor": {
+      "path": "assets/ui/delete_enabled_anchor.png",
+      "threshold": 0.90,
+      "roi": [0.25, 0.45, 0.55, 0.75]
+    },
     "character_eris": {
       "path": "assets/characters/eris.png",
-      "threshold": 0.82,
+      "threshold": 0.70,
       "roi": [0.08, 0.12, 0.92, 0.80],
       "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
     },
     "character_ghislaine": {
       "path": "assets/characters/ghislaine.png",
-      "threshold": 0.82,
+      "threshold": 0.70,
       "roi": [0.08, 0.12, 0.92, 0.80],
       "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
     },
     "character_sara": {
       "path": "assets/characters/sara.png",
-      "threshold": 0.82,
+      "threshold": 0.70,
       "roi": [0.08, 0.12, 0.92, 0.80],
       "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
     },
     "character_talhand": {
       "path": "assets/characters/talhand.png",
-      "threshold": 0.82,
+      "threshold": 0.70,
       "roi": [0.08, 0.12, 0.92, 0.80],
       "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
     },
     "character_rudeus": {
       "path": "assets/characters/rudeus.png",
-      "threshold": 0.82,
+      "threshold": 0.70,
       "roi": [0.08, 0.12, 0.92, 0.80],
       "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
     },
     "character_elinalise": {
       "path": "assets/characters/elinalise.png",
-      "threshold": 0.82,
+      "threshold": 0.68,
       "roi": [0.08, 0.12, 0.92, 0.80],
       "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
     },
     "character_swimsuit_sylphiette": {
       "path": "assets/characters/swimsuit_sylphiette.png",
-      "threshold": 0.82,
+      "threshold": 0.70,
       "roi": [0.08, 0.12, 0.92, 0.80],
       "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
     }
@@ -77,45 +172,37 @@
     "elinalise": ["character_elinalise"],
     "swimsuit_sylphiette": ["character_swimsuit_sylphiette"]
   },
-  "character_ids": {
-    "eris": [],
-    "ghislaine": [],
-    "sara": [],
-    "talhand": [],
-    "rudeus": [],
-    "elinalise": [],
-    "swimsuit_sylphiette": []
-  },
   "phases": {
     "prepare": [
-      {"type": "keep_awake", "after": 1},
       {"type": "launch", "after": 8},
-      {"type": "tap_template", "template": "title_start", "timeout": 180, "after": 8},
+      {"type": "wait_first", "templates": ["title_start", "terms_anchor"], "timeout": 180},
+      {"type": "tap_if_present", "template": "title_start", "after": 8},
+      {"type": "wait", "template": "terms_anchor", "timeout": 60},
       {"type": "tap", "point": [0.647, 0.801], "after": 3},
       {"type": "tap", "point": [0.599, 0.648], "after": 12},
-      {"type": "tap", "point": [0.591, 0.657], "after": 10},
-      {"type": "tap", "point": [0.972, 0.069], "after": 2},
-      {"type": "tap", "point": [0.865, 0.894], "after": 6},
-      {"type": "tap", "point": [0.921, 0.806], "after": 2},
-      {"type": "tap", "point": [0.629, 0.801], "after": 9},
-      {"type": "tap", "point": [0.960, 0.093], "after": 4},
-      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "tap", "point": [0.591, 0.657], "after": 1},
+      {"type": "wait", "template": "guided_menu_anchor", "timeout": 180},
+      {"type": "tap", "point": [0.972, 0.069], "after": 1},
+      {"type": "wait", "template": "guided_gacha_anchor", "timeout": 60},
+      {"type": "tap", "point": [0.865, 0.898], "after": 1},
+      {"type": "wait", "template": "tutorial_gacha_anchor", "timeout": 60},
+      {"type": "tap", "point": [0.921, 0.806], "after": 1},
+      {"type": "wait", "template": "tutorial_gacha_confirm_anchor", "timeout": 30},
+      {"type": "tap", "point": [0.629, 0.801], "after": 2},
+      {"type": "tap_until_template", "template": "result_anchor", "point": [0.960, 0.093], "start_templates": ["result_anchor", "gacha_skip_anchor"], "start_timeout": 30, "timeout": 180, "max_taps": 40, "interval": 0.45},
       {"type": "classify_results", "label": "tutorial"},
-      {"type": "tap", "point": [0.508, 0.898], "after": 5},
+      {"type": "close_result", "after": 1},
       {"type": "tap", "point": [0.972, 0.069], "after": 2},
       {"type": "tap", "point": [0.625, 0.894], "after": 6},
       {"type": "tap", "point": [0.960, 0.134], "after": 2},
       {"type": "tap", "point": [0.599, 0.648], "after": 18},
-      {"type": "tap", "point": [0.960, 0.093], "after": 5},
-      {"type": "tap", "point": [0.960, 0.093], "after": 5},
-      {"type": "tap", "point": [0.500, 0.500], "after": 3},
-      {"type": "tap", "point": [0.500, 0.500], "after": 3},
-      {"type": "tap", "point": [0.500, 0.500], "after": 5},
-      {"type": "keyevent", "key": "4", "after": 5},
-      {"type": "wait", "template": "home_anchor", "timeout": 180}
+      {"type": "tap_until_template", "template": "quest_select_anchor", "point": [0.960, 0.093], "timeout": 180, "interval": 0.8},
+      {"type": "tap", "point": [0.040, 0.060], "after": 3},
+      {"type": "wait", "template": "home_anchor", "timeout": 30}
     ],
     "collect_rewards": [
       {"type": "tap", "point": [0.065, 0.250], "after": 5},
+      {"type": "wait", "template": "mission_anchor", "timeout": 20},
       {"type": "tap", "point": [0.766, 0.829], "after": 3},
       {"type": "tap", "point": [0.508, 0.796], "after": 2},
       {"type": "tap", "point": [0.488, 0.250], "after": 3},
@@ -124,12 +211,14 @@
       {"type": "tap", "point": [0.851, 0.144], "after": 4},
       {"type": "wait", "template": "home_anchor", "timeout": 30},
       {"type": "tap", "point": [0.065, 0.509], "after": 5},
+      {"type": "wait", "template": "mailbox_anchor", "timeout": 20},
+      {"type": "wait", "template": "mailbox_reward_anchor", "timeout": 20},
       {"type": "tap", "point": [0.778, 0.815], "after": 4},
-      {"type": "mark_characters", "characters": ["eris"]},
       {"type": "tap", "point": [0.508, 0.796], "after": 2},
       {"type": "tap", "point": [0.851, 0.144], "after": 4},
       {"type": "wait", "template": "home_anchor", "timeout": 30},
       {"type": "tap", "point": [0.065, 0.759], "after": 5},
+      {"type": "wait", "template": "ticket_reward_anchor", "timeout": 20},
       {"type": "tap", "point": [0.794, 0.889], "after": 4},
       {"type": "tap", "point": [0.508, 0.796], "after": 2},
       {"type": "tap", "point": [0.905, 0.139], "after": 4},
@@ -140,53 +229,59 @@
       {"type": "tap", "point": [0.103, 0.611], "after": 5},
       {"type": "tap", "point": [0.599, 0.806], "after": 2},
       {"type": "tap", "point": [0.629, 0.801], "after": 9},
-      {"type": "tap", "point": [0.960, 0.093], "after": 4},
-      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "tap_until_template", "template": "result_anchor", "point": [0.960, 0.093], "start_templates": ["result_anchor", "gacha_skip_anchor"], "start_timeout": 30, "timeout": 180, "max_taps": 40, "interval": 0.45},
       {"type": "classify_results", "label": "normal-10-1"},
       {"type": "tap", "point": [0.599, 0.898], "after": 2},
       {"type": "tap", "point": [0.629, 0.801], "after": 9},
-      {"type": "tap", "point": [0.960, 0.093], "after": 4},
-      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "tap_until_template", "template": "result_anchor", "point": [0.960, 0.093], "start_templates": ["result_anchor", "gacha_skip_anchor"], "start_timeout": 30, "timeout": 180, "max_taps": 40, "interval": 0.45},
       {"type": "classify_results", "label": "normal-10-2"},
-      {"type": "tap", "point": [0.508, 0.898], "after": 5}
+      {"type": "close_result", "after": 1},
+      {"type": "repeat", "count": 3, "actions": [
+        {"type": "tap", "point": [0.599, 0.806], "after": 2},
+        {"type": "tap", "point": [0.629, 0.801], "after": 9},
+        {"type": "tap_until_template", "template": "result_anchor", "point": [0.960, 0.093], "start_templates": ["result_anchor", "gacha_skip_anchor"], "start_timeout": 30, "timeout": 180, "max_taps": 40, "interval": 0.45},
+        {"type": "classify_results", "label": "normal-single"},
+        {"type": "close_result", "after": 1}
+      ]}
     ],
     "limited_gacha": [
       {"type": "tap", "point": [0.103, 0.231], "after": 5},
       {"type": "tap", "point": [0.921, 0.806], "after": 2},
       {"type": "tap", "point": [0.629, 0.801], "after": 9},
-      {"type": "tap", "point": [0.960, 0.093], "after": 4},
-      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "tap_until_template", "template": "result_anchor", "point": [0.960, 0.093], "start_templates": ["result_anchor", "gacha_skip_anchor"], "start_timeout": 30, "timeout": 180, "max_taps": 40, "interval": 0.45},
       {"type": "classify_results", "label": "limited-10-1"},
       {"type": "tap", "point": [0.599, 0.898], "after": 2},
       {"type": "tap", "point": [0.629, 0.801], "after": 9},
-      {"type": "tap", "point": [0.960, 0.093], "after": 4},
-      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "tap_until_template", "template": "result_anchor", "point": [0.960, 0.093], "start_templates": ["result_anchor", "gacha_skip_anchor"], "start_timeout": 30, "timeout": 180, "max_taps": 40, "interval": 0.45},
       {"type": "classify_results", "label": "limited-10-2"},
-      {"type": "tap", "point": [0.508, 0.898], "after": 4},
-      {"type": "repeat", "count": 5, "actions": [
+      {"type": "close_result", "after": 1},
+      {"type": "repeat_while_stones", "cost": 300, "max": 6, "actions": [
         {"type": "tap", "point": [0.760, 0.806], "after": 2},
         {"type": "tap", "point": [0.629, 0.801], "after": 9},
-        {"type": "tap", "point": [0.960, 0.093], "after": 4},
-        {"type": "wait", "template": "result_anchor", "timeout": 180},
+        {"type": "tap_until_template", "template": "result_anchor", "point": [0.960, 0.093], "start_templates": ["result_anchor", "gacha_skip_anchor"], "start_timeout": 30, "timeout": 180, "max_taps": 40, "interval": 0.45},
         {"type": "classify_results", "label": "limited-single"},
-        {"type": "tap", "point": [0.508, 0.898], "after": 4}
+        {"type": "close_result", "after": 1}
       ]}
     ],
     "reset": [
       {"type": "tap", "point": [0.048, 0.069], "after": 5},
       {"type": "tap", "point": [0.960, 0.069], "after": 3},
       {"type": "tap", "point": [0.706, 0.389], "after": 10},
+      {"type": "wait", "template": "title_start", "timeout": 60},
       {"type": "tap", "point": [0.948, 0.120], "after": 3},
+      {"type": "wait", "template": "title_menu_anchor", "timeout": 20},
       {"type": "tap", "point": [0.440, 0.449], "after": 3},
+      {"type": "wait", "template": "player_delete_anchor", "timeout": 20},
       {"type": "tap", "point": [0.599, 0.648], "after": 3},
+      {"type": "wait", "template": "delete_prompt_anchor", "timeout": 20},
       {"type": "tap", "point": [0.395, 0.602], "after": 2},
+      {"type": "wait", "template": "delete_enabled_anchor", "timeout": 20},
       {"type": "tap", "point": [0.603, 0.787], "after": 8},
       {"type": "tap", "point": [0.508, 0.648], "after": 3},
       {"type": "tap", "point": [0.762, 0.120], "after": 3},
-      {"type": "wait", "template": "title_start", "timeout": 180}
+      {"type": "wait_first", "templates": ["title_start", "terms_anchor"], "timeout": 180}
     ],
     "recover": [
-      {"type": "keep_awake", "after": 1},
       {"type": "launch", "force_stop": true, "after": 12}
     ]
   }

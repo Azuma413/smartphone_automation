@@ -20,7 +20,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--serial", help="複数端末接続時のシリアル")
     parser.add_argument("--verbose", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("run", help="成功までリセマラを継続")
+    run = sub.add_parser("run", help="成功までリセマラを継続")
+    run.add_argument(
+        "--confirm-data-delete",
+        action="store_true",
+        help="失敗時に対象ゲームのプレイヤーデータを削除することを明示確認",
+    )
     sub.add_parser("once", help="1 回だけ実行して条件を判定")
     sub.add_parser("validate", help="設定とテンプレートを検査")
     screen = sub.add_parser("screenshot", help="現在画面を PNG 保存")
@@ -66,13 +71,22 @@ def main() -> int:
         image = cv2.imread(args.image) if args.image else adb.capture_screen()
         if image is None:
             raise RuntimeError("Could not read the result image")
+        height, width = image.shape[:2]
+        image = cv2.resize(
+            image,
+            (max(1, width // 2), max(1, height // 2)),
+            interpolation=cv2.INTER_AREA,
+        )
         store = TemplateStore(config.root, config.raw["templates"], config.reference_resolution)
         found = classify_characters(image, store, config.raw["characters"])
         payload = {"detected": found, "condition": evaluate(found).__dict__}
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0
 
-    result = bot.run(once=args.command == "once")
+    result = bot.run(
+        once=args.command == "once",
+        allow_reset=getattr(args, "confirm_data_delete", False),
+    )
     print(json.dumps(result.__dict__, ensure_ascii=False, indent=2))
     return 0 if result.success else 2
 

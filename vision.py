@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections import Counter
 from pathlib import Path
+import re
+import subprocess
 from typing import Mapping
 
 import cv2
@@ -18,12 +21,19 @@ class Match:
     bounds: tuple[int, int, int, int]
 
 
+class StoneOcrError(RuntimeError):
+    def __init__(self, message: str, readings: list[int] | None = None):
+        super().__init__(message)
+        self.readings = readings or []
+
+
 @dataclass(frozen=True)
 class TemplateSpec:
     path: Path
     threshold: float = 0.87
     roi: tuple[float, float, float, float] | None = None
     scales: tuple[float, ...] = (1.0,)
+    mode: str = "color"
 
 
 class TemplateStore:
@@ -44,6 +54,7 @@ class TemplateStore:
                 threshold=float(value.get("threshold", 0.87)),
                 roi=tuple(float(v) for v in roi) if roi else None,  # type: ignore[arg-type]
                 scales=tuple(float(v) for v in value.get("scales", [1.0])),
+                mode=str(value.get("mode", "color")),
             )
 
     def validate_files(self) -> list[str]:
@@ -63,8 +74,20 @@ class TemplateStore:
         scale_y = height / ref_height * local_scale
         if abs(scale_x - 1) > 0.001 or abs(scale_y - 1) > 0.001:
             template = cv2.resize(template, None, fx=scale_x, fy=scale_y, interpolation=cv2.INTER_AREA)
+        if spec.mode == "edges":
+            template = self._edges(template)
+        elif spec.mode != "color":
+            raise ValueError(f"Unsupported template mode for {name}: {spec.mode}")
         self._cache[key] = template
         return template
+
+    @staticmethod
+    def _edges(image: np.ndarray) -> np.ndarray:
+        gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+        return cv2.Canny(gray, 70, 170)
+
+    def _prepare_search(self, spec: TemplateSpec, search: np.ndarray) -> np.ndarray:
+        return self._edges(search) if spec.mode == "edges" else search
 
     @staticmethod
     def _roi_bounds(
@@ -81,7 +104,7 @@ class TemplateStore:
             raise KeyError(f"Unknown template: {name}")
         spec = self.specs[name]
         x1, y1, x2, y2 = self._roi_bounds(spec.roi, screen.shape)
-        search = screen[y1:y2, x1:x2]
+        search = self._prepare_search(spec, screen[y1:y2, x1:x2])
         best: Match | None = None
         for local_scale in spec.scales:
             template = self._load_scaled(name, screen, local_scale)
@@ -107,7 +130,7 @@ class TemplateStore:
     def find_all(self, name: str, screen: np.ndarray, threshold: float | None = None) -> list[Match]:
         spec = self.specs[name]
         x1, y1, x2, y2 = self._roi_bounds(spec.roi, screen.shape)
-        search = screen[y1:y2, x1:x2]
+        search = self._prepare_search(spec, screen[y1:y2, x1:x2])
         required = spec.threshold if threshold is None else threshold
         matches: list[Match] = []
         for local_scale in spec.scales:
@@ -166,3 +189,57 @@ def classify_characters(
         if scores:
             result[character] = max(scores)
     return result
+
+
+def read_stone_balance(screen: np.ndarray, executable: str = "tesseract") -> int:
+    """Read the free-stone balance; fail closed when OCR results disagree."""
+    height, width = screen.shape[:2]
+    roi = screen[
+        round(height * 0.02) : round(height * 0.12),
+        round(width * 0.78) : round(width * 0.93),
+    ]
+    gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
+    gray = cv2.resize(gray, None, fx=5, fy=5, interpolation=cv2.INTER_CUBIC)
+    variants = [
+        gray,
+        cv2.threshold(gray, 130, 255, cv2.THRESH_BINARY)[1],
+        cv2.threshold(gray, 160, 255, cv2.THRESH_BINARY)[1],
+        cv2.threshold(gray, 190, 255, cv2.THRESH_BINARY)[1],
+    ]
+    readings: list[int] = []
+    for image in variants:
+        encoded_ok, encoded = cv2.imencode(".png", image)
+        if not encoded_ok:
+            continue
+        try:
+            completed = subprocess.run(
+                [
+                    executable,
+                    "stdin",
+                    "stdout",
+                    "--psm",
+                    "7",
+                    "-c",
+                    "tessedit_char_whitelist=0123456789,",
+                ],
+                input=encoded.tobytes(),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                timeout=10,
+                check=False,
+            )
+        except (FileNotFoundError, subprocess.TimeoutExpired) as error:
+            raise StoneOcrError(f"Stone OCR is unavailable: {error}") from error
+        digits = re.sub(r"\D", "", completed.stdout.decode("utf-8", errors="replace"))
+        if not digits:
+            continue
+        value = int(digits)
+        if 0 <= value <= 999_900 and value % 100 == 0:
+            readings.append(value)
+    counts = Counter(readings)
+    if not counts:
+        raise StoneOcrError("Could not read the stone balance")
+    value, votes = counts.most_common(1)[0]
+    if votes < 2:
+        raise StoneOcrError(f"Stone OCR did not reach consensus: {readings}", readings)
+    return value

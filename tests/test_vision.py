@@ -8,6 +8,9 @@ import numpy as np
 from vision import TemplateStore, classify_characters
 
 
+ROOT = Path(__file__).resolve().parents[1]
+
+
 class VisionTests(unittest.TestCase):
     def test_template_detection_and_character_mapping(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -70,6 +73,53 @@ class VisionTests(unittest.TestCase):
             match = store.find("face", screen)
             self.assertIsNotNone(match)
             self.assertGreater(match.score, 0.95)
+
+    def test_edge_mode_ignores_background_color(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            template = np.zeros((30, 50, 3), dtype=np.uint8)
+            cv2.putText(template, "TAP", (2, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+            cv2.imwrite(str(root / "tap.png"), template)
+            screen = np.full((100, 160, 3), (170, 80, 30), dtype=np.uint8)
+            screen[40:70, 60:110] = np.full((30, 50, 3), (170, 80, 30), dtype=np.uint8)
+            cv2.putText(screen, "TAP", (62, 64), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
+            store = TemplateStore(
+                root,
+                {"tap": {"path": "tap.png", "threshold": 0.75, "mode": "edges"}},
+                (160, 100),
+            )
+            self.assertIsNotNone(store.find("tap", screen))
+
+    def test_shipped_character_templates_detect_scaled_card_art(self):
+        names = (
+            "eris",
+            "ghislaine",
+            "sara",
+            "talhand",
+            "rudeus",
+            "elinalise",
+            "swimsuit_sylphiette",
+        )
+        specs = {
+            f"character_{name}": {
+                "path": f"assets/characters/{name}.png",
+                "threshold": 0.82,
+                "scales": [1.6],
+            }
+            for name in names
+        }
+        store = TemplateStore(ROOT, specs, (2520, 1080))
+        characters = {name: [f"character_{name}"] for name in names}
+
+        for name in names:
+            source = cv2.imread(str(ROOT / f"assets/characters/{name}.png"))
+            self.assertIsNotNone(source)
+            scaled = cv2.resize(source, None, fx=1.6, fy=1.6, interpolation=cv2.INTER_AREA)
+            screen = np.zeros((1080, 2520, 3), dtype=np.uint8)
+            height, width = scaled.shape[:2]
+            screen[300 : 300 + height, 900 : 900 + width] = scaled
+            found = classify_characters(screen, store, characters)
+            self.assertIn(name, found)
 
 
 if __name__ == "__main__":
