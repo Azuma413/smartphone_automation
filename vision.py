@@ -194,48 +194,52 @@ def classify_characters(
 def read_stone_balance(screen: np.ndarray, executable: str = "tesseract") -> int:
     """Read the free-stone balance; fail closed when OCR results disagree."""
     height, width = screen.shape[:2]
+    # The gem icon immediately to the left of the balance is bright enough for
+    # Tesseract to mistake it for a leading ``1`` (for example 1,600 became
+    # 11,600 on the device).  Crop the right-aligned number only.
     roi = screen[
-        round(height * 0.02) : round(height * 0.12),
-        round(width * 0.78) : round(width * 0.93),
+        round(height * 0.025) : round(height * 0.105),
+        round(width * 0.84) : round(width * 0.93),
     ]
     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
     gray = cv2.resize(gray, None, fx=5, fy=5, interpolation=cv2.INTER_CUBIC)
-    variants = [
-        gray,
-        cv2.threshold(gray, 130, 255, cv2.THRESH_BINARY)[1],
-        cv2.threshold(gray, 160, 255, cv2.THRESH_BINARY)[1],
-        cv2.threshold(gray, 190, 255, cv2.THRESH_BINARY)[1],
-    ]
+    variants = [gray]
+    for threshold in (100, 130, 160, 190, 220):
+        binary = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY)[1]
+        variants.extend((binary, cv2.bitwise_not(binary)))
     readings: list[int] = []
     for image in variants:
         encoded_ok, encoded = cv2.imencode(".png", image)
         if not encoded_ok:
             continue
-        try:
-            completed = subprocess.run(
-                [
-                    executable,
-                    "stdin",
-                    "stdout",
-                    "--psm",
-                    "7",
-                    "-c",
-                    "tessedit_char_whitelist=0123456789,",
-                ],
-                input=encoded.tobytes(),
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                timeout=10,
-                check=False,
+        for page_mode in (7, 8):
+            try:
+                completed = subprocess.run(
+                    [
+                        executable,
+                        "stdin",
+                        "stdout",
+                        "--psm",
+                        str(page_mode),
+                        "-c",
+                        "tessedit_char_whitelist=0123456789,",
+                    ],
+                    input=encoded.tobytes(),
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL,
+                    timeout=10,
+                    check=False,
+                )
+            except (FileNotFoundError, subprocess.TimeoutExpired) as error:
+                raise StoneOcrError(f"Stone OCR is unavailable: {error}") from error
+            digits = re.sub(
+                r"\D", "", completed.stdout.decode("utf-8", errors="replace")
             )
-        except (FileNotFoundError, subprocess.TimeoutExpired) as error:
-            raise StoneOcrError(f"Stone OCR is unavailable: {error}") from error
-        digits = re.sub(r"\D", "", completed.stdout.decode("utf-8", errors="replace"))
-        if not digits:
-            continue
-        value = int(digits)
-        if 0 <= value <= 999_900 and value % 100 == 0:
-            readings.append(value)
+            if not digits:
+                continue
+            value = int(digits)
+            if 0 <= value <= 999_900 and value % 100 == 0:
+                readings.append(value)
     counts = Counter(readings)
     if not counts:
         raise StoneOcrError("Could not read the stone balance")

@@ -159,17 +159,10 @@ class ActionRunner:
             time.sleep(self.config.poll_seconds)
         raise AutomationError(f"None of these templates appeared: {', '.join(names)}")
 
-    def _tap_until_template(self, action: Mapping[str, Any]) -> None:
+    def _tap_until_template(self, action: Mapping[str, Any], attempt: int) -> None:
         template = str(action["template"])
+        abort_templates = [str(name) for name in action.get("abort_if", [])]
         point = action["point"]
-        start_templates = [str(name) for name in action.get("start_templates", [])]
-        if start_templates:
-            self._wait_first(
-                {
-                    "templates": start_templates,
-                    "timeout": float(action.get("start_timeout", 30)),
-                }
-            )
         deadline = time.monotonic() + float(action.get("timeout", 180))
         interval = float(action.get("interval", 0.45))
         maximum = int(action.get("max_taps", 40))
@@ -178,7 +171,30 @@ class ActionRunner:
             screen = self.capture_screen()
             if self.vision.find(template, screen):
                 return
+            for abort_template in abort_templates:
+                if self.vision.find(abort_template, screen):
+                    raise AutomationError(
+                        f"Refused to tap: unexpected screen {abort_template!r} appeared "
+                        f"before {template!r}"
+                    )
+            for character, reveal_template in action.get("remember", {}).items():
+                if match := self.vision.find(str(reveal_template), screen):
+                    character = str(character)
+                    self.obtained[character] = max(
+                        self.obtained.get(character, 0.0), match.score
+                    )
+                    LOG.info("Recognized full-screen reveal: %s", character)
             if taps >= maximum:
+                guard = action.get("recover_if_stuck_on")
+                recovery = action.get("on_stuck", [])
+                if guard and recovery and self.vision.find(str(guard), screen):
+                    LOG.warning(
+                        "Gacha reveal remained after %d taps; applying guarded recovery",
+                        maximum,
+                    )
+                    for nested in recovery:
+                        self.run_action(nested, attempt)
+                    return
                 raise AutomationError(
                     f"Stopped after {maximum} taps without seeing template {template!r}"
                 )
@@ -287,7 +303,7 @@ class ActionRunner:
         elif kind == "wait_first":
             self._wait_first(action)
         elif kind == "tap_until_template":
-            self._tap_until_template(action)
+            self._tap_until_template(action, attempt)
         elif kind == "tap_points_until_template":
             self._tap_points_until_template(action)
         elif kind == "close_result":
@@ -358,7 +374,15 @@ class ActionRunner:
             try:
                 self.run_action(action, attempt)
             except Exception as error:
-                raise AutomationError(f"Phase {name}, action {index}: {error}") from error
+                failure_path = self.artifacts / f"failure-{name}-action-{index}.png"
+                try:
+                    cv2.imwrite(str(failure_path), self.capture_screen())
+                    location = f"; screen={failure_path}"
+                except Exception:
+                    location = ""
+                raise AutomationError(
+                    f"Phase {name}, action {index}: {error}{location}"
+                ) from error
 
 
 class RerollBot:
@@ -457,6 +481,15 @@ class RerollBot:
                 for template in action.get("templates", []):
                     if str(template) not in configured_templates:
                         problems.append(f"{label} refers to unknown template {template}")
+            for template in action.get("remember", {}).values():
+                if str(template) not in configured_templates:
+                    problems.append(f"{label} refers to unknown template {template}")
+            guard = action.get("recover_if_stuck_on")
+            if guard and str(guard) not in configured_templates:
+                problems.append(f"{label} refers to unknown template {guard}")
+            for template in action.get("abort_if", []):
+                if str(template) not in configured_templates:
+                    problems.append(f"{label} refers to unknown template {template}")
             if kind in {"tap", "tap_until_template"}:
                 point = action.get("point", [])
                 if len(point) != 2 or any(not 0 <= float(value) <= 1 for value in point):
@@ -484,6 +517,14 @@ class RerollBot:
                     configured_templates,
                     problems,
                     prefix=f"{index}.",
+                )
+            if kind == "tap_until_template" and action.get("on_stuck"):
+                self._validate_actions(
+                    phase_name,
+                    action.get("on_stuck", []),
+                    configured_templates,
+                    problems,
+                    prefix=f"{index}.stuck.",
                 )
 
     def _write_report(self, attempt: int, result: Evaluation) -> Path:
@@ -537,6 +578,11 @@ class RerollBot:
                     consecutive_errors,
                     self.config.max_consecutive_errors,
                 )
+                # A one-shot verification must expose the first failing state.
+                # Relaunching here previously hid name-entry failures and made
+                # the app appear to restart by itself.
+                if once:
+                    raise
                 if consecutive_errors >= self.config.max_consecutive_errors:
                     raise
                 self.runner.run_phase("recover", attempt, optional=True)
