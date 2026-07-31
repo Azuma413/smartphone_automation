@@ -1,0 +1,193 @@
+{
+  "package": "jp.gree_ent.mushoku",
+  "reference_resolution": [2520, 1080],
+  "artifacts_dir": "artifacts",
+  "savedata_path": "/sdcard/Android/data/jp.gree_ent.mushoku/files/savedata.dat",
+  "runtime": {
+    "poll_seconds": 0.7,
+    "action_delay": 0.8,
+    "max_attempts": null,
+    "max_consecutive_errors": 3
+  },
+  "templates": {
+    "title_start": {
+      "path": "assets/ui/title_start.png",
+      "threshold": 0.82,
+      "roi": [0.25, 0.60, 0.75, 0.95]
+    },
+    "home_anchor": {
+      "path": "assets/ui/home_anchor.png",
+      "threshold": 0.82,
+      "roi": [0.75, 0.75, 0.98, 1.0]
+    },
+    "result_anchor": {
+      "path": "assets/ui/result_anchor.png",
+      "threshold": 0.82,
+      "roi": [0.30, 0.0, 0.70, 0.18]
+    },
+    "character_eris": {
+      "path": "assets/characters/eris.png",
+      "threshold": 0.82,
+      "roi": [0.08, 0.12, 0.92, 0.80],
+      "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
+    },
+    "character_ghislaine": {
+      "path": "assets/characters/ghislaine.png",
+      "threshold": 0.82,
+      "roi": [0.08, 0.12, 0.92, 0.80],
+      "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
+    },
+    "character_sara": {
+      "path": "assets/characters/sara.png",
+      "threshold": 0.82,
+      "roi": [0.08, 0.12, 0.92, 0.80],
+      "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
+    },
+    "character_talhand": {
+      "path": "assets/characters/talhand.png",
+      "threshold": 0.82,
+      "roi": [0.08, 0.12, 0.92, 0.80],
+      "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
+    },
+    "character_rudeus": {
+      "path": "assets/characters/rudeus.png",
+      "threshold": 0.82,
+      "roi": [0.08, 0.12, 0.92, 0.80],
+      "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
+    },
+    "character_elinalise": {
+      "path": "assets/characters/elinalise.png",
+      "threshold": 0.82,
+      "roi": [0.08, 0.12, 0.92, 0.80],
+      "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
+    },
+    "character_swimsuit_sylphiette": {
+      "path": "assets/characters/swimsuit_sylphiette.png",
+      "threshold": 0.82,
+      "roi": [0.08, 0.12, 0.92, 0.80],
+      "scales": [0.8, 1.0, 1.2, 1.4, 1.6, 1.8]
+    }
+  },
+  "characters": {
+    "eris": ["character_eris"],
+    "ghislaine": ["character_ghislaine"],
+    "sara": ["character_sara"],
+    "talhand": ["character_talhand"],
+    "rudeus": ["character_rudeus"],
+    "elinalise": ["character_elinalise"],
+    "swimsuit_sylphiette": ["character_swimsuit_sylphiette"]
+  },
+  "character_ids": {
+    "eris": [],
+    "ghislaine": [],
+    "sara": [],
+    "talhand": [],
+    "rudeus": [],
+    "elinalise": [],
+    "swimsuit_sylphiette": []
+  },
+  "phases": {
+    "prepare": [
+      {"type": "keep_awake", "after": 1},
+      {"type": "launch", "after": 8},
+      {"type": "tap_template", "template": "title_start", "timeout": 180, "after": 8},
+      {"type": "tap", "point": [0.647, 0.801], "after": 3},
+      {"type": "tap", "point": [0.599, 0.648], "after": 12},
+      {"type": "tap", "point": [0.591, 0.657], "after": 10},
+      {"type": "tap", "point": [0.972, 0.069], "after": 2},
+      {"type": "tap", "point": [0.865, 0.894], "after": 6},
+      {"type": "tap", "point": [0.921, 0.806], "after": 2},
+      {"type": "tap", "point": [0.629, 0.801], "after": 9},
+      {"type": "tap", "point": [0.960, 0.093], "after": 4},
+      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "classify_results", "label": "tutorial"},
+      {"type": "tap", "point": [0.508, 0.898], "after": 5},
+      {"type": "tap", "point": [0.972, 0.069], "after": 2},
+      {"type": "tap", "point": [0.625, 0.894], "after": 6},
+      {"type": "tap", "point": [0.960, 0.134], "after": 2},
+      {"type": "tap", "point": [0.599, 0.648], "after": 18},
+      {"type": "tap", "point": [0.960, 0.093], "after": 5},
+      {"type": "tap", "point": [0.960, 0.093], "after": 5},
+      {"type": "tap", "point": [0.500, 0.500], "after": 3},
+      {"type": "tap", "point": [0.500, 0.500], "after": 3},
+      {"type": "tap", "point": [0.500, 0.500], "after": 5},
+      {"type": "keyevent", "key": "4", "after": 5},
+      {"type": "wait", "template": "home_anchor", "timeout": 180}
+    ],
+    "collect_rewards": [
+      {"type": "tap", "point": [0.065, 0.250], "after": 5},
+      {"type": "tap", "point": [0.766, 0.829], "after": 3},
+      {"type": "tap", "point": [0.508, 0.796], "after": 2},
+      {"type": "tap", "point": [0.488, 0.250], "after": 3},
+      {"type": "tap", "point": [0.766, 0.829], "after": 3},
+      {"type": "tap", "point": [0.508, 0.796], "after": 2},
+      {"type": "tap", "point": [0.851, 0.144], "after": 4},
+      {"type": "wait", "template": "home_anchor", "timeout": 30},
+      {"type": "tap", "point": [0.065, 0.509], "after": 5},
+      {"type": "tap", "point": [0.778, 0.815], "after": 4},
+      {"type": "mark_characters", "characters": ["eris"]},
+      {"type": "tap", "point": [0.508, 0.796], "after": 2},
+      {"type": "tap", "point": [0.851, 0.144], "after": 4},
+      {"type": "wait", "template": "home_anchor", "timeout": 30},
+      {"type": "tap", "point": [0.065, 0.759], "after": 5},
+      {"type": "tap", "point": [0.794, 0.889], "after": 4},
+      {"type": "tap", "point": [0.508, 0.796], "after": 2},
+      {"type": "tap", "point": [0.905, 0.139], "after": 4},
+      {"type": "wait", "template": "home_anchor", "timeout": 30}
+    ],
+    "normal_gacha": [
+      {"type": "tap", "point": [0.865, 0.898], "after": 7},
+      {"type": "tap", "point": [0.103, 0.611], "after": 5},
+      {"type": "tap", "point": [0.599, 0.806], "after": 2},
+      {"type": "tap", "point": [0.629, 0.801], "after": 9},
+      {"type": "tap", "point": [0.960, 0.093], "after": 4},
+      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "classify_results", "label": "normal-10-1"},
+      {"type": "tap", "point": [0.599, 0.898], "after": 2},
+      {"type": "tap", "point": [0.629, 0.801], "after": 9},
+      {"type": "tap", "point": [0.960, 0.093], "after": 4},
+      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "classify_results", "label": "normal-10-2"},
+      {"type": "tap", "point": [0.508, 0.898], "after": 5}
+    ],
+    "limited_gacha": [
+      {"type": "tap", "point": [0.103, 0.231], "after": 5},
+      {"type": "tap", "point": [0.921, 0.806], "after": 2},
+      {"type": "tap", "point": [0.629, 0.801], "after": 9},
+      {"type": "tap", "point": [0.960, 0.093], "after": 4},
+      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "classify_results", "label": "limited-10-1"},
+      {"type": "tap", "point": [0.599, 0.898], "after": 2},
+      {"type": "tap", "point": [0.629, 0.801], "after": 9},
+      {"type": "tap", "point": [0.960, 0.093], "after": 4},
+      {"type": "wait", "template": "result_anchor", "timeout": 180},
+      {"type": "classify_results", "label": "limited-10-2"},
+      {"type": "tap", "point": [0.508, 0.898], "after": 4},
+      {"type": "repeat", "count": 5, "actions": [
+        {"type": "tap", "point": [0.760, 0.806], "after": 2},
+        {"type": "tap", "point": [0.629, 0.801], "after": 9},
+        {"type": "tap", "point": [0.960, 0.093], "after": 4},
+        {"type": "wait", "template": "result_anchor", "timeout": 180},
+        {"type": "classify_results", "label": "limited-single"},
+        {"type": "tap", "point": [0.508, 0.898], "after": 4}
+      ]}
+    ],
+    "reset": [
+      {"type": "tap", "point": [0.048, 0.069], "after": 5},
+      {"type": "tap", "point": [0.960, 0.069], "after": 3},
+      {"type": "tap", "point": [0.706, 0.389], "after": 10},
+      {"type": "tap", "point": [0.948, 0.120], "after": 3},
+      {"type": "tap", "point": [0.440, 0.449], "after": 3},
+      {"type": "tap", "point": [0.599, 0.648], "after": 3},
+      {"type": "tap", "point": [0.395, 0.602], "after": 2},
+      {"type": "tap", "point": [0.603, 0.787], "after": 8},
+      {"type": "tap", "point": [0.508, 0.648], "after": 3},
+      {"type": "tap", "point": [0.762, 0.120], "after": 3},
+      {"type": "wait", "template": "title_start", "timeout": 180}
+    ],
+    "recover": [
+      {"type": "keep_awake", "after": 1},
+      {"type": "launch", "force_stop": true, "after": 12}
+    ]
+  }
+}
